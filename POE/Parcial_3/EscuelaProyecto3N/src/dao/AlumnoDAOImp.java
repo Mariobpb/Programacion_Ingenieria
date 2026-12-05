@@ -7,6 +7,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class AlumnoDAOImp implements AlumnoDAO{
@@ -14,6 +15,7 @@ public class AlumnoDAOImp implements AlumnoDAO{
     private String stConsultar = "SELECT * FROM Alumno WHERE codigo=?";
     private String stActualizar = "UPDATE Alumno SET calMate=?, calFisica=?, calProgra=?, promedio=? WHERE codigo = ?";
     private String stEliminar = "DELETE FROM Alumno WHERE codigo=?";
+    private String stConsultarT = "SELECT * FROM Alumno";
 
     @Override
     public void insertar(Alumno alumno) {
@@ -106,7 +108,18 @@ public class AlumnoDAOImp implements AlumnoDAO{
 
     @Override
     public List<Alumno> listarTodos() {
-        return List.of();
+        List<Alumno> alumnos = new ArrayList<>();
+        try (Connection conexion = ConexionBD.obtenerConexion();
+        PreparedStatement ps = conexion.prepareStatement(stConsultarT);
+        ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                alumnos.add(construirAlumno(rs));
+            }
+        } catch (SQLException e) {
+            System.out.println("Error al listar Todos los Alumnos");
+            System.out.println(e.getMessage());
+        }
+        return alumnos;
     }
 
 }

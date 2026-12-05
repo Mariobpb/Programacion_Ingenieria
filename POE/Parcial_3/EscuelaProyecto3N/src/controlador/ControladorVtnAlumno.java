@@ -4,6 +4,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JOptionPane;
 
 import dao.AlumnoDAO;
@@ -26,6 +28,7 @@ public class ControladorVtnAlumno implements ActionListener {
         this.vtnAl.getBtnRegresar().addActionListener(this);
         this.vtnAl.getBtnGuardar().addActionListener(this);
         this.vtnAl.getBtnBuscar().addActionListener(this);
+        this.vtnAl.getBtnListarAL().addActionListener(this);
 
         this.vtnAl.getVtn().addWindowListener(new WindowAdapter(){
             @Override
@@ -43,16 +46,13 @@ public class ControladorVtnAlumno implements ActionListener {
         if(e.getSource() == vtnAl.getBtnRegresar()){
             controlPrin.getVtn().getVtn().setVisible(true);
             vtnAl.getVtn().setVisible(false);
-        }
-        
-        if(e.getSource() == vtnAl.getBtnGuardar()){
+        } else if(e.getSource() == vtnAl.getBtnGuardar()){
             almacenarAlumno();
-        }
-        
-        if(e.getSource() == vtnAl.getBtnBuscar()){
+        } else if(e.getSource() == vtnAl.getBtnBuscar()){
             buscarAlumno();
+        } else if (e.getSource() == vtnAl.getBtnListarAL()){
+            listarAlumnos();
         }
-        
     }
     
     public void buscarAlumno(){
@@ -67,6 +67,17 @@ public class ControladorVtnAlumno implements ActionListener {
             borrarCajas();
         }
     }
+
+    private void listarAlumnos(){
+        List<Alumno> alumnos = new ArrayList<>();
+        String todosAl = "";
+        alumnos = alumnoDAO.listarTodos();
+
+        for(Alumno al : alumnos) {
+            todosAl += al.mostrarInfo() + "\n";
+        }
+        vtnAl.getTxtResultado().setText(todosAl);
+    }
     
     public void almacenarAlumno(){
         objAl.setNombre(vtnAl.getTxtNombre().getText());
@@ -80,6 +91,8 @@ public class ControladorVtnAlumno implements ActionListener {
         borrarCajas();
         System.out.println(objAl.mostrarInfo());
     }
+
+
     public void borrarCajas(){
         vtnAl.getTxtNombre().setText("");
         vtnAl.getTxtEdad().setText("");

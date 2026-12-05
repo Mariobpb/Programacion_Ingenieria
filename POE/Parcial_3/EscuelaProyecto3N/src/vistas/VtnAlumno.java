@@ -42,6 +42,7 @@ public class VtnAlumno {
     // Componentes del tab Buscar
     private JTextField txtBuscar;
     private JButton btnBuscar;
+    private JButton btnListarAL;
     private JTextArea txtResultado;
 
     // Botón inferior
@@ -159,9 +160,11 @@ public class VtnAlumno {
         txtBuscar = new JTextField();
 
         btnBuscar = new JButton("Buscar");
+        btnListarAL = new JButton("Mostrar Alumno");
 
         panelBusqueda.add(txtBuscar, BorderLayout.CENTER);
         panelBusqueda.add(btnBuscar, BorderLayout.EAST);
+        panelBusqueda.add(btnListarAL, BorderLayout.WEST);
 
         panel.add(panelBusqueda, BorderLayout.NORTH);
 
@@ -246,8 +249,9 @@ public class VtnAlumno {
     public JButton getBtnRegresar() {
         return btnRegresar;
     }
-    
-    
-    
+
+    public JButton getBtnListarAL() {
+        return btnListarAL;
+    }
 }
 
