@@ -9,7 +9,7 @@ public class Cita {
     private String tipoCita;
     private String sintomas;
     private boolean requiereFactura;
-    private int costo;
+    private double costo;
 
     public Cita(Doctor doctor, Paciente paciente, Date fecha, String tipoCita) {
         this.doctor = doctor;
@@ -69,11 +69,11 @@ public class Cita {
         this.requiereFactura = requiereFactura;
     }
 
-    public int getCosto() {
+    public double getCosto() {
         return costo;
     }
 
-    public void setCosto(int costo) {
+    public void setCosto(double costo) {
         this.costo = costo;
     }
 }
