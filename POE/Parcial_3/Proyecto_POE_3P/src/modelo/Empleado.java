@@ -1,10 +1,20 @@
 package modelo;
 
 public class Empleado extends Persona {
+    int idEmpleado;
     private String urlFoto;
     private String domicilio;
     private double salarioBase;
     private String turno;
+
+    public Empleado(int idEmpleado, String nombre, int edad, long telefono, String urlFoto, String domicilio, double salarioBase, String turno) {
+        super(nombre, edad, telefono);
+        this.idEmpleado = idEmpleado;
+        this.urlFoto = urlFoto;
+        this.domicilio = domicilio;
+        this.salarioBase = salarioBase;
+        this.turno = turno;
+    }
 
     public Empleado(String nombre, int edad, long telefono, String urlFoto, String domicilio, double salarioBase, String turno) {
         super(nombre, edad, telefono);
@@ -20,6 +30,14 @@ public class Empleado extends Persona {
         this.domicilio = domicilio;
         this.salarioBase = salarioBase;
         this.turno = turno;
+    }
+
+    public int getIdEmpleado() {
+        return idEmpleado;
+    }
+
+    public void setIdEmpleado(int idEmpleado) {
+        this.idEmpleado = idEmpleado;
     }
 
     public String getUrlFoto() {

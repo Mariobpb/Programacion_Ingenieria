@@ -1,6 +1,10 @@
 package modelo;
 
 public class Recepcionista extends Usuario {
+    public Recepcionista(int idEmpleado, String nombre, int edad, long telefono, String urlFoto, String domicilio, double salarioBase, String turno, String usuario, String contrasena, String rol) {
+        super(idEmpleado, nombre, edad, telefono, urlFoto, domicilio, salarioBase, turno, usuario, contrasena, rol);
+    }
+
     public Recepcionista(String nombre, int edad, long telefono, String urlFoto, String domicilio, double salarioBase, String turno, String usuario, String contrasena) {
         super(nombre, edad, telefono, urlFoto, domicilio, salarioBase, turno, usuario, contrasena, "RECEPCIONISTA");
     }

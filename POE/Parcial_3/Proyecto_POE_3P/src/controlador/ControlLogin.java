@@ -35,14 +35,14 @@ public class ControlLogin implements ActionListener {
 
                     String rol = u.getRol().toUpperCase();
 
-                    if (rol.contains("ADMIN")) {
+                    if (rol.equals("ADMINISTRADOR")) {
                         PanelGestionEmpleados panelEmpleados = new PanelGestionEmpleados(u);
                         panelEmpleados.mostrarVentana();
 
                         ventanaPrincipal.setPanelEmpleados(panelEmpleados);
                         new ControlAdmin(ventanaPrincipal);
 
-                    } else if (rol.contains("RECEPCION")) {
+                    } else if (rol.equals("RECEPCION")) {
                         PanelGestionCitas panelCitas = new PanelGestionCitas(u);
                         panelCitas.mostrarVentana();
 
