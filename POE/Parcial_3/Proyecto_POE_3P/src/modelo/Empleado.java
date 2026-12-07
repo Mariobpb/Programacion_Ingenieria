@@ -1,7 +1,7 @@
 package modelo;
 
 public class Empleado extends Persona {
-    int idEmpleado;
+    private int idEmpleado;
     private String urlFoto;
     private String domicilio;
     private double salarioBase;
@@ -30,6 +30,15 @@ public class Empleado extends Persona {
         this.domicilio = domicilio;
         this.salarioBase = salarioBase;
         this.turno = turno;
+    }
+
+    public void actualizarContacto(long telefono) {
+        setTelefono(telefono);
+    }
+
+    public void actualizarContacto(long telefono, String domicilio) {
+        setTelefono(telefono);
+        this.domicilio = domicilio;
     }
 
     public int getIdEmpleado() {

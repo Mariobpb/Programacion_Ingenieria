@@ -3,6 +3,7 @@ package modelo;
 import java.util.Date;
 
 public class Cita {
+    private int idCita;
     private Doctor doctor;
     private Paciente paciente;
     private Date fecha;
@@ -19,6 +20,23 @@ public class Cita {
         sintomas = "Sin especificar";
         requiereFactura = false;
         costo = -1;
+    }
+
+    public double calcularTotal() {
+        return costo;
+    }
+
+    public double calcularTotal(double descuento) {
+        double total = costo - descuento;
+        return total > 0 ? total : 0;
+    }
+
+    public int getIdCita() {
+        return idCita;
+    }
+
+    public void setIdCita(int idCita) {
+        this.idCita = idCita;
     }
 
     public Doctor getDoctor() {

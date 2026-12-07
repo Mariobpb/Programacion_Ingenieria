@@ -4,8 +4,12 @@ import modelo.Usuario;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.plaf.basic.BasicTabbedPaneUI;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.util.Objects;
 
 public class PanelGestionCitas extends JPanel implements FormatoVista {
@@ -13,18 +17,25 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
 
     private JMenuBar menuBarra;
     private JMenu menuOpciones;
+    private JMenuItem itemActualizar;
     private JMenuItem itemCerrarSesion;
+    private ImageIcon imgRecargar;
+    private ImageIcon imgCerrarSesion;
 
     private JTabbedPane tabbedPane;
 
     private JPanel panelCitasProgramadas;
     private JPanel panelFiltrosCitas;
+    private JLabel lblBuscarPaciente;
     private JTextField txtBuscarPaciente;
     private JButton btnBuscarCitas;
+    private JButton btnModificarCita;
+    private JButton btnEliminarCita;
     private JTable tablaCitas;
     private DefaultTableModel modeloTablaCitas;
     private JScrollPane scrollTablaCitas;
 
+    private JPanel panelContenedorPaciente;
     private JPanel panelAgregarPaciente;
     private JLabel lblTituloAgregarPaciente;
     private JTextField txtNombrePaciente;
@@ -35,6 +46,7 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
     private JButton btnGuardarPaciente;
     private JButton btnLimpiarPaciente;
 
+    private JPanel panelContenedorCita;
     private JPanel panelAgendarCita;
     private JLabel lblTituloAgendar;
 
@@ -60,9 +72,22 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
     private JButton btnAgendar;
     private JButton btnLimpiarFormulario;
 
+    private JPanel panelHeader;
     private ImageIcon imgFotoPerfil;
     private JLabel lblFotoPerfil;
     private JLabel lblNombreUsuario;
+    private JLabel lblRolUsuario;
+
+    private final Color COLOR_FONDO_GENERAL = new Color(15, 23, 42);
+    private final Color COLOR_PANEL_SECUNDARIO = new Color(30, 41, 59);
+    private final Color COLOR_TARJETA_DATOS = new Color(51, 65, 85);
+    private final Color COLOR_MENU_CLARO = new Color(100, 116, 139);
+    private final Color COLOR_TEXTO_MAIN = new Color(248, 250, 252);
+    private final Color COLOR_TEXTO_MUTED = new Color(148, 163, 184);
+    private final Color COLOR_AZUL_ACCENT = new Color(59, 130, 246);
+    private final Color COLOR_AMBAR_WARNING = new Color(217, 119, 6);
+    private final Color COLOR_ROJO_DANGER = new Color(225, 29, 72);
+    private final Color COLOR_BORDER = new Color(71, 85, 105);
 
     public PanelGestionCitas(Usuario usuarioActual) {
         this.usuarioActual = usuarioActual;
@@ -81,35 +106,50 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
     @Override
     public void instanciarComponentes() {
         menuBarra = new JMenuBar();
-        menuOpciones = new JMenu("Opciones de Recepción");
+        menuOpciones = new JMenu("Opciones");
+        itemActualizar = new JMenuItem("Actualizar");
         itemCerrarSesion = new JMenuItem("Cerrar Sesión");
+
+        menuOpciones.add(itemActualizar);
+        menuOpciones.addSeparator();
         menuOpciones.add(itemCerrarSesion);
         menuBarra.add(menuOpciones);
 
         tabbedPane = new JTabbedPane();
 
+        panelHeader = new JPanel();
         lblFotoPerfil = new JLabel();
-        lblNombreUsuario = new JLabel("Atendiendo: " + usuarioActual.getNombre() + " (" + usuarioActual.getRol() + ")");
+        lblNombreUsuario = new JLabel(usuarioActual.getNombre());
+        lblRolUsuario = new JLabel(usuarioActual.getRol());
 
-        panelCitasProgramadas = new JPanel(new BorderLayout(10, 10));
-        panelFiltrosCitas = new JPanel(new FlowLayout(FlowLayout.LEFT, 15, 10));
+        panelCitasProgramadas = new JPanel(new BorderLayout(10, 12));
+        panelFiltrosCitas = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
 
-        txtBuscarPaciente = new JTextField(15);
+        lblBuscarPaciente = new JLabel("Buscar Paciente:");
+        txtBuscarPaciente = new JTextField(18);
         btnBuscarCitas = new JButton("Buscar");
+        btnModificarCita = new JButton("Modificar Cita");
+        btnEliminarCita = new JButton("Eliminar Cita");
 
         String[] columnasCitas = {"Paciente", "Doctor", "Fecha / Hora", "Tipo Cita", "Síntomas", "Costo", "Factura"};
-        modeloTablaCitas = new DefaultTableModel(columnasCitas, 0);
+        modeloTablaCitas = new DefaultTableModel(columnasCitas, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
         tablaCitas = new JTable(modeloTablaCitas);
         scrollTablaCitas = new JScrollPane(tablaCitas);
 
+        panelContenedorPaciente = new JPanel(new GridBagLayout());
         panelAgregarPaciente = new JPanel();
-        lblTituloAgregarPaciente = new JLabel("REGISTRO DE NUEVO PACIENTE", SwingConstants.CENTER);
+        lblTituloAgregarPaciente = new JLabel("REGISTRAR PACIENTE", SwingConstants.CENTER);
 
-        txtNombrePaciente = new JTextField(20);
+        txtNombrePaciente = new JTextField(22);
         spnEdadPaciente = new JSpinner(new SpinnerNumberModel(18, 0, 120, 1));
-        txtTelefonoPaciente = new JTextField(20);
+        txtTelefonoPaciente = new JTextField(22);
 
-        txtRestriccionesPaciente = new JTextArea(3, 20);
+        txtRestriccionesPaciente = new JTextArea(3, 22);
         txtRestriccionesPaciente.setLineWrap(true);
         txtRestriccionesPaciente.setWrapStyleWord(true);
         scrollRestriccionesPaciente = new JScrollPane(txtRestriccionesPaciente);
@@ -117,20 +157,21 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         btnGuardarPaciente = new JButton("Registrar Paciente");
         btnLimpiarPaciente = new JButton("Limpiar Campos");
 
+        panelContenedorCita = new JPanel(new GridBagLayout());
         panelAgendarCita = new JPanel();
-        lblTituloAgendar = new JLabel("AGENDAR NUEVA CITA MÉDICA", SwingConstants.CENTER);
+        lblTituloAgendar = new JLabel("AGENDAR CITA MÉDICA", SwingConstants.CENTER);
 
         modeloListaPacientes = new DefaultListModel<>();
         lstPacientes = new JList<>(modeloListaPacientes);
         lstPacientes.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         scrollPacientes = new JScrollPane(lstPacientes);
-        scrollPacientes.setPreferredSize(new Dimension(250, 65));
+        scrollPacientes.setPreferredSize(new Dimension(260, 72));
 
         modeloListaDoctores = new DefaultListModel<>();
         lstDoctores = new JList<>(modeloListaDoctores);
         lstDoctores.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         scrollDoctores = new JScrollPane(lstDoctores);
-        scrollDoctores.setPreferredSize(new Dimension(250, 65));
+        scrollDoctores.setPreferredSize(new Dimension(260, 72));
 
         spnDia = new JSpinner(new SpinnerNumberModel(20, 1, 31, 1));
 
@@ -151,7 +192,7 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         String[] tiposCita = {"Consulta General", "Especialidad", "Urgencia", "Revisión / Rutina"};
         cmbTipoCita = new JComboBox<>(tiposCita);
 
-        txtSintomas = new JTextArea(2, 20);
+        txtSintomas = new JTextArea(2, 22);
         txtSintomas.setLineWrap(true);
         txtSintomas.setWrapStyleWord(true);
         scrollSintomas = new JScrollPane(txtSintomas);
@@ -165,128 +206,397 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
 
     @Override
     public void cargarImagenes() {
-        try {
-            imgFotoPerfil = new ImageIcon(Objects.requireNonNull(getClass().getResource(usuarioActual.getUrlFoto())));
-        } catch (Exception e) {
-            imgFotoPerfil = null;
-        }
+        imgRecargar = new ImageIcon(Objects.requireNonNull(getClass().getResource("/imagenes/reload_icon.png")));
+        imgCerrarSesion = new ImageIcon(Objects.requireNonNull(getClass().getResource("/imagenes/logout.png")));
+        imgFotoPerfil = new ImageIcon(Objects.requireNonNull(getClass().getResource(usuarioActual.getUrlFoto())));
     }
 
     @Override
     public void definirLayout() {
         setLayout(new BorderLayout());
+        panelHeader.setLayout(new FlowLayout(FlowLayout.RIGHT, 14, 8));
         panelAgregarPaciente.setLayout(new BoxLayout(panelAgregarPaciente, BoxLayout.Y_AXIS));
         panelAgendarCita.setLayout(new BoxLayout(panelAgendarCita, BoxLayout.Y_AXIS));
     }
 
     @Override
     public void configurarComponenetes() {
-        Font fuenteTitulos = new Font("Segoe UI", Font.BOLD, 16);
-        Font fuenteTexto = new Font("Segoe UI", Font.PLAIN, 14);
+        setBackground(COLOR_FONDO_GENERAL);
+
+        Font fuenteMenu = new Font("Segoe UI", Font.BOLD, 13);
+        Font fuenteSubMenu = new Font("Segoe UI", Font.BOLD, 13);
+        Font fuenteTitulos = new Font("Segoe UI", Font.BOLD, 18);
+
+        menuBarra.setBackground(COLOR_MENU_CLARO);
+        menuBarra.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_BORDER));
+
+        menuOpciones.setOpaque(true);
+        menuOpciones.setBackground(COLOR_MENU_CLARO);
+        menuOpciones.setForeground(COLOR_TEXTO_MAIN);
+        menuOpciones.setFont(fuenteMenu);
+        menuOpciones.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        menuOpciones.getPopupMenu().setBackground(COLOR_MENU_CLARO);
+        menuOpciones.getPopupMenu().setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
+
+        itemActualizar.setOpaque(true);
+        itemActualizar.setBackground(COLOR_MENU_CLARO);
+        itemActualizar.setForeground(COLOR_TEXTO_MAIN);
+        itemActualizar.setFont(fuenteSubMenu);
+        itemActualizar.setBorder(new EmptyBorder(6, 12, 6, 12));
+        itemActualizar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
+
+        itemCerrarSesion.setOpaque(true);
+        itemCerrarSesion.setBackground(COLOR_MENU_CLARO);
+        itemCerrarSesion.setForeground(new Color(254, 202, 202));
+        itemCerrarSesion.setFont(fuenteMenu);
+        itemCerrarSesion.setBorder(new EmptyBorder(6, 12, 6, 12));
+        itemCerrarSesion.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        panelHeader.setBackground(COLOR_FONDO_GENERAL);
+        panelHeader.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_BORDER));
 
         lblNombreUsuario.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        lblNombreUsuario.setForeground(new Color(30, 41, 59));
+        lblNombreUsuario.setForeground(COLOR_TEXTO_MAIN);
 
-        panelCitasProgramadas.setBorder(new EmptyBorder(10, 10, 10, 10));
-        tablaCitas.setFont(fuenteTexto);
-        tablaCitas.setRowHeight(25);
-        tablaCitas.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 14));
+        lblRolUsuario.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        lblRolUsuario.setForeground(COLOR_AZUL_ACCENT);
+
+        configurarTabbedPaneOscuro();
+
+        panelCitasProgramadas.setBackground(COLOR_FONDO_GENERAL);
+        panelCitasProgramadas.setBorder(new EmptyBorder(15, 15, 15, 15));
+
+        panelFiltrosCitas.setBackground(COLOR_PANEL_SECUNDARIO);
+        panelFiltrosCitas.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(4, 10, 4, 10)
+        ));
+
+        lblBuscarPaciente.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblBuscarPaciente.setForeground(COLOR_TEXTO_MUTED);
+
+        estilizarCampoTexto(txtBuscarPaciente);
+
         btnBuscarCitas.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnBuscarCitas.setForeground(Color.WHITE);
+        btnBuscarCitas.setBackground(COLOR_AZUL_ACCENT);
+        btnBuscarCitas.setFocusPainted(false);
+        btnBuscarCitas.setBorder(new EmptyBorder(7, 16, 7, 16));
+        btnBuscarCitas.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
-        panelAgregarPaciente.setBorder(new EmptyBorder(15, 30, 15, 30));
-        panelAgregarPaciente.setBackground(Color.WHITE);
+        btnModificarCita.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnModificarCita.setForeground(Color.WHITE);
+        btnModificarCita.setBackground(COLOR_AMBAR_WARNING);
+        btnModificarCita.setFocusPainted(false);
+        btnModificarCita.setBorder(new EmptyBorder(7, 16, 7, 16));
+        btnModificarCita.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        btnEliminarCita.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnEliminarCita.setForeground(Color.WHITE);
+        btnEliminarCita.setBackground(COLOR_ROJO_DANGER);
+        btnEliminarCita.setFocusPainted(false);
+        btnEliminarCita.setBorder(new EmptyBorder(7, 16, 7, 16));
+        btnEliminarCita.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        tablaCitas.setBackground(COLOR_PANEL_SECUNDARIO);
+        tablaCitas.setForeground(COLOR_TEXTO_MAIN);
+        tablaCitas.setGridColor(COLOR_BORDER);
+        tablaCitas.setRowHeight(32);
+        tablaCitas.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tablaCitas.setSelectionBackground(COLOR_AZUL_ACCENT);
+        tablaCitas.setSelectionForeground(Color.WHITE);
+        tablaCitas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaCitas.setRowSelectionAllowed(true);
+        tablaCitas.setColumnSelectionAllowed(false);
+
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+        tablaCitas.getColumnModel().getColumn(5).setCellRenderer(centerRenderer);
+        tablaCitas.getColumnModel().getColumn(6).setCellRenderer(centerRenderer);
+
+        tablaCitas.getTableHeader().setBackground(COLOR_TARJETA_DATOS);
+        tablaCitas.getTableHeader().setForeground(COLOR_TEXTO_MAIN);
+        tablaCitas.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tablaCitas.getTableHeader().setPreferredSize(new Dimension(0, 35));
+
+        scrollTablaCitas.getViewport().setBackground(COLOR_FONDO_GENERAL);
+        scrollTablaCitas.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
+
+        panelContenedorPaciente.setBackground(COLOR_FONDO_GENERAL);
+        panelContenedorPaciente.setBorder(new EmptyBorder(20, 20, 20, 20));
+
+        panelAgregarPaciente.setBackground(COLOR_PANEL_SECUNDARIO);
+        panelAgregarPaciente.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(24, 32, 24, 32)
+        ));
+
         lblTituloAgregarPaciente.setFont(fuenteTitulos);
+        lblTituloAgregarPaciente.setForeground(COLOR_TEXTO_MAIN);
         lblTituloAgregarPaciente.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        btnGuardarPaciente.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnGuardarPaciente.setBackground(new Color(37, 99, 235));
-        btnGuardarPaciente.setForeground(Color.WHITE);
-        btnGuardarPaciente.setFocusPainted(false);
-        btnGuardarPaciente.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        estilizarCampoTexto(txtNombrePaciente);
+        estilizarSpinner(spnEdadPaciente);
+        estilizarCampoTexto(txtTelefonoPaciente);
+        estilizarAreaTexto(txtRestriccionesPaciente, scrollRestriccionesPaciente);
 
-        btnLimpiarPaciente.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnLimpiarPaciente.setBackground(Color.GRAY);
-        btnLimpiarPaciente.setForeground(Color.WHITE);
-        btnLimpiarPaciente.setFocusPainted(false);
-        btnLimpiarPaciente.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        estilizarBotonPrimario(btnGuardarPaciente);
+        estilizarBotonSecundario(btnLimpiarPaciente);
 
-        panelAgendarCita.setBorder(new EmptyBorder(15, 30, 15, 30));
-        panelAgendarCita.setBackground(Color.WHITE);
+        panelContenedorCita.setBackground(COLOR_FONDO_GENERAL);
+        panelContenedorCita.setBorder(new EmptyBorder(15, 20, 15, 20));
+
+        panelAgendarCita.setBackground(COLOR_PANEL_SECUNDARIO);
+        panelAgendarCita.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(20, 32, 20, 32)
+        ));
+
         lblTituloAgendar.setFont(fuenteTitulos);
+        lblTituloAgendar.setForeground(COLOR_TEXTO_MAIN);
         lblTituloAgendar.setAlignmentX(Component.CENTER_ALIGNMENT);
 
-        btnAgendar.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnAgendar.setBackground(new Color(37, 99, 235));
-        btnAgendar.setForeground(Color.WHITE);
-        btnAgendar.setFocusPainted(false);
-        btnAgendar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        estilizarLista(lstPacientes, scrollPacientes);
+        estilizarLista(lstDoctores, scrollDoctores);
 
-        btnLimpiarFormulario.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnLimpiarFormulario.setBackground(Color.GRAY);
-        btnLimpiarFormulario.setForeground(Color.WHITE);
-        btnLimpiarFormulario.setFocusPainted(false);
-        btnLimpiarFormulario.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        estilizarSpinner(spnDia);
+        estilizarSpinner(spnMes);
+        estilizarSpinner(spnAno);
+        estilizarSpinner(spnHora);
+        estilizarSpinner(spnCosto);
+
+        cmbTipoCita.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cmbTipoCita.setForeground(COLOR_TEXTO_MAIN);
+        cmbTipoCita.setBackground(COLOR_FONDO_GENERAL);
+
+        estilizarAreaTexto(txtSintomas, scrollSintomas);
+
+        chkFactura.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        chkFactura.setForeground(COLOR_TEXTO_MAIN);
+        chkFactura.setOpaque(false);
+        chkFactura.setFocusPainted(false);
+
+        estilizarBotonPrimario(btnAgendar);
+        estilizarBotonSecundario(btnLimpiarFormulario);
+    }
+
+    private void configurarTabbedPaneOscuro() {
+        tabbedPane.setBackground(COLOR_PANEL_SECUNDARIO);
+        tabbedPane.setForeground(COLOR_TEXTO_MAIN);
+        tabbedPane.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tabbedPane.setFocusable(false);
+        tabbedPane.setOpaque(true);
+
+        tabbedPane.setUI(new BasicTabbedPaneUI() {
+            @Override
+            protected void installDefaults() {
+                super.installDefaults();
+                tabAreaInsets = new Insets(6, 14, 0, 14);
+                contentBorderInsets = new Insets(1, 0, 0, 0);
+                selectedTabPadInsets = new Insets(0, 0, 0, 0);
+                tabInsets = new Insets(10, 20, 10, 20);
+            }
+
+            @Override
+            protected void paintTabArea(Graphics g, int tabPlacement, int selectedIndex) {
+                g.setColor(COLOR_PANEL_SECUNDARIO);
+                g.fillRect(0, 0, tabPane.getWidth(), calculateTabAreaHeight(tabPlacement, runCount, maxTabHeight));
+                super.paintTabArea(g, tabPlacement, selectedIndex);
+            }
+
+            @Override
+            protected void paintTabBackground(Graphics g, int tabPlacement, int tabIndex, int x, int y, int w, int h, boolean isSelected) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                if (isSelected) {
+                    g2.setColor(COLOR_TARJETA_DATOS);
+                    g2.fillRect(x, y, w, h);
+                    g2.setColor(COLOR_AZUL_ACCENT);
+                    g2.fillRect(x, y + h - 3, w, 3);
+                } else {
+                    g2.setColor(COLOR_PANEL_SECUNDARIO);
+                    g2.fillRect(x, y, w, h);
+                }
+                g2.dispose();
+            }
+
+            @Override
+            protected void paintTabBorder(Graphics g, int tabPlacement, int tabIndex, int x, int y, int w, int h, boolean isSelected) {
+                g.setColor(COLOR_BORDER);
+                g.drawLine(x + w - 1, y + 6, x + w - 1, y + h - 6);
+            }
+
+            @Override
+            protected void paintContentBorder(Graphics g, int tabPlacement, int selectedIndex) {
+                g.setColor(COLOR_BORDER);
+                int top = calculateTabAreaHeight(tabPlacement, runCount, maxTabHeight);
+                g.drawLine(0, top, tabPane.getWidth(), top);
+            }
+
+            @Override
+            protected void paintFocusIndicator(Graphics g, int tabPlacement, Rectangle[] rects, int tabIndex, Rectangle iconRect, Rectangle textRect, boolean isSelected) {
+            }
+
+            @Override
+            protected void paintText(Graphics g, int tabPlacement, Font font, FontMetrics metrics, int tabIndex, String title, Rectangle textRect, boolean isSelected) {
+                g.setFont(font);
+                g.setColor(isSelected ? COLOR_TEXTO_MAIN : COLOR_TEXTO_MUTED);
+                g.drawString(title, textRect.x, textRect.y + metrics.getAscent());
+            }
+        });
+    }
+
+    private void estilizarCampoTexto(JTextField campo) {
+        campo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        campo.setForeground(COLOR_TEXTO_MAIN);
+        campo.setBackground(COLOR_FONDO_GENERAL);
+        campo.setCaretColor(COLOR_TEXTO_MAIN);
+        campo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(6, 10, 6, 10)
+        ));
+    }
+
+    private void estilizarAreaTexto(JTextArea area, JScrollPane scroll) {
+        area.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        area.setForeground(COLOR_TEXTO_MAIN);
+        area.setBackground(COLOR_FONDO_GENERAL);
+        area.setCaretColor(COLOR_TEXTO_MAIN);
+        area.setBorder(new EmptyBorder(6, 8, 6, 8));
+
+        scroll.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1, true));
+        scroll.getViewport().setBackground(COLOR_FONDO_GENERAL);
+    }
+
+    private void estilizarSpinner(JSpinner spinner) {
+        spinner.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        JSpinner.DefaultEditor editor = (JSpinner.DefaultEditor) spinner.getEditor();
+        editor.getTextField().setBackground(COLOR_FONDO_GENERAL);
+        editor.getTextField().setForeground(COLOR_TEXTO_MAIN);
+        editor.getTextField().setCaretColor(COLOR_TEXTO_MAIN);
+        spinner.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1, true));
+    }
+
+    private void estilizarLista(JList<String> lista, JScrollPane scroll) {
+        lista.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        lista.setBackground(COLOR_FONDO_GENERAL);
+        lista.setForeground(COLOR_TEXTO_MAIN);
+        lista.setSelectionBackground(COLOR_AZUL_ACCENT);
+        lista.setSelectionForeground(Color.WHITE);
+
+        scroll.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1, true));
+        scroll.getViewport().setBackground(COLOR_FONDO_GENERAL);
+    }
+
+    private void estilizarBotonPrimario(JButton boton) {
+        boton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        boton.setBackground(COLOR_AZUL_ACCENT);
+        boton.setForeground(Color.WHITE);
+        boton.setFocusPainted(false);
+        boton.setBorder(new EmptyBorder(9, 18, 9, 18));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    private void estilizarBotonSecundario(JButton boton) {
+        boton.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        boton.setBackground(COLOR_TARJETA_DATOS);
+        boton.setForeground(COLOR_TEXTO_MAIN);
+        boton.setFocusPainted(false);
+        boton.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(8, 17, 8, 17)
+        ));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    private JLabel crearEtiqueta(String texto) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setForeground(COLOR_TEXTO_MUTED);
+        return lbl;
+    }
+
+    private JLabel crearEtiquetaMini(String texto) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lbl.setForeground(COLOR_TEXTO_MUTED);
+        return lbl;
     }
 
     @Override
     public void configurarImagenes() {
+        if (imgRecargar != null) {
+            Image img = imgRecargar.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+            itemActualizar.setIcon(new ImageIcon(img));
+        }
+        if (imgCerrarSesion != null) {
+            Image img = imgCerrarSesion.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+            itemCerrarSesion.setIcon(new ImageIcon(img));
+        }
         if (imgFotoPerfil != null) {
-            Image img = imgFotoPerfil.getImage().getScaledInstance(35, 35, Image.SCALE_SMOOTH);
+            Image img = imgFotoPerfil.getImage().getScaledInstance(36, 36, Image.SCALE_SMOOTH);
             lblFotoPerfil.setIcon(new ImageIcon(img));
         }
     }
 
     @Override
     public void agregarComponentes() {
-        JPanel panelHeader = new JPanel(new FlowLayout(FlowLayout.RIGHT, 15, 5));
-        panelHeader.setBackground(new Color(241, 245, 249));
-        panelHeader.add(lblFotoPerfil);
-        panelHeader.add(lblNombreUsuario);
+        JPanel panelInfoUsuario = new JPanel();
+        panelInfoUsuario.setLayout(new BoxLayout(panelInfoUsuario, BoxLayout.Y_AXIS));
+        panelInfoUsuario.setOpaque(false);
+        panelInfoUsuario.add(lblNombreUsuario);
+        panelInfoUsuario.add(lblRolUsuario);
 
-        panelFiltrosCitas.add(new JLabel("Buscar Paciente:"));
+        panelHeader.add(lblFotoPerfil);
+        panelHeader.add(panelInfoUsuario);
+
+        panelFiltrosCitas.add(lblBuscarPaciente);
         panelFiltrosCitas.add(txtBuscarPaciente);
         panelFiltrosCitas.add(btnBuscarCitas);
+        panelFiltrosCitas.add(btnModificarCita);
+        panelFiltrosCitas.add(btnEliminarCita);
 
         panelCitasProgramadas.add(panelFiltrosCitas, BorderLayout.NORTH);
         panelCitasProgramadas.add(scrollTablaCitas, BorderLayout.CENTER);
 
-        Dimension dimEtiqueta = new Dimension(160, 25);
+        Dimension dimEtiqueta = new Dimension(170, 26);
 
         panelAgregarPaciente.add(lblTituloAgregarPaciente);
-        panelAgregarPaciente.add(Box.createRigidArea(new Dimension(0, 15)));
-        panelAgregarPaciente.add(crearFila(new JLabel("Nombre Completo (*):"), txtNombrePaciente, dimEtiqueta));
-        panelAgregarPaciente.add(crearFila(new JLabel("Edad (*):"), spnEdadPaciente, dimEtiqueta));
-        panelAgregarPaciente.add(crearFila(new JLabel("Teléfono (Opcional):"), txtTelefonoPaciente, dimEtiqueta));
-        panelAgregarPaciente.add(crearFila(new JLabel("Restricciones / Notas:"), scrollRestriccionesPaciente, dimEtiqueta));
+        panelAgregarPaciente.add(Box.createRigidArea(new Dimension(0, 18)));
+        panelAgregarPaciente.add(crearFila(crearEtiqueta("Nombre Completo (*):"), txtNombrePaciente, dimEtiqueta));
+        panelAgregarPaciente.add(crearFila(crearEtiqueta("Edad (*):"), spnEdadPaciente, dimEtiqueta));
+        panelAgregarPaciente.add(crearFila(crearEtiqueta("Teléfono (Opcional):"), txtTelefonoPaciente, dimEtiqueta));
+        panelAgregarPaciente.add(crearFila(crearEtiqueta("Restricciones / Notas:"), scrollRestriccionesPaciente, dimEtiqueta));
 
-        JPanel panelBotonesPaciente = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 10));
+        JPanel panelBotonesPaciente = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 12));
         panelBotonesPaciente.setOpaque(false);
         panelBotonesPaciente.add(btnLimpiarPaciente);
         panelBotonesPaciente.add(btnGuardarPaciente);
         panelAgregarPaciente.add(panelBotonesPaciente);
 
-        panelAgendarCita.add(lblTituloAgendar);
-        panelAgendarCita.add(Box.createRigidArea(new Dimension(0, 10)));
-        panelAgendarCita.add(crearFila(new JLabel("Paciente (JList):"), scrollPacientes, dimEtiqueta));
-        panelAgendarCita.add(crearFila(new JLabel("Doctor (JList):"), scrollDoctores, dimEtiqueta));
+        panelContenedorPaciente.add(panelAgregarPaciente);
 
-        JPanel panelFechaHora = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        panelAgendarCita.add(lblTituloAgendar);
+        panelAgendarCita.add(Box.createRigidArea(new Dimension(0, 14)));
+        panelAgendarCita.add(crearFila(crearEtiqueta("Paciente:"), scrollPacientes, dimEtiqueta));
+        panelAgendarCita.add(crearFila(crearEtiqueta("Doctor:"), scrollDoctores, dimEtiqueta));
+
+        JPanel panelFechaHora = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         panelFechaHora.setOpaque(false);
-        panelFechaHora.add(new JLabel("Día:"));
+        panelFechaHora.add(crearEtiquetaMini("Día:"));
         panelFechaHora.add(spnDia);
-        panelFechaHora.add(new JLabel(" Mes:"));
+        panelFechaHora.add(crearEtiquetaMini("Mes:"));
         panelFechaHora.add(spnMes);
-        panelFechaHora.add(new JLabel(" Año:"));
+        panelFechaHora.add(crearEtiquetaMini("Año:"));
         panelFechaHora.add(spnAno);
-        panelFechaHora.add(new JLabel(" Hora:"));
+        panelFechaHora.add(crearEtiquetaMini("Hora:"));
         panelFechaHora.add(spnHora);
 
-        panelAgendarCita.add(crearFila(new JLabel("Fecha y Hora:"), panelFechaHora, dimEtiqueta));
-        panelAgendarCita.add(crearFila(new JLabel("Tipo de Cita:"), cmbTipoCita, dimEtiqueta));
-        panelAgendarCita.add(crearFila(new JLabel("Síntomas:"), scrollSintomas, dimEtiqueta));
-        panelAgendarCita.add(crearFila(new JLabel("Costo ($):"), spnCosto, dimEtiqueta));
+        panelAgendarCita.add(crearFila(crearEtiqueta("Fecha y Hora:"), panelFechaHora, dimEtiqueta));
+        panelAgendarCita.add(crearFila(crearEtiqueta("Tipo de Cita:"), cmbTipoCita, dimEtiqueta));
+        panelAgendarCita.add(crearFila(crearEtiqueta("Síntomas:"), scrollSintomas, dimEtiqueta));
+        panelAgendarCita.add(crearFila(crearEtiqueta("Costo ($):"), spnCosto, dimEtiqueta));
 
-        JPanel panelFactura = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        JPanel panelFactura = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         panelFactura.setOpaque(false);
         panelFactura.add(chkFactura);
         panelAgendarCita.add(panelFactura);
@@ -297,11 +607,14 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         panelBotonesAgendar.add(btnAgendar);
         panelAgendarCita.add(panelBotonesAgendar);
 
+        panelContenedorCita.add(panelAgendarCita);
+
         tabbedPane.addTab("Citas Programadas", panelCitasProgramadas);
-        tabbedPane.addTab("Agregar Paciente", panelAgregarPaciente);
-        tabbedPane.addTab("Agendar Cita", panelAgendarCita);
+        tabbedPane.addTab("Agregar Paciente", panelContenedorPaciente);
+        tabbedPane.addTab("Agendar Cita", panelContenedorCita);
 
         JPanel panelNorte = new JPanel(new BorderLayout());
+        panelNorte.setBackground(COLOR_FONDO_GENERAL);
         panelNorte.add(menuBarra, BorderLayout.NORTH);
         panelNorte.add(panelHeader, BorderLayout.SOUTH);
 
@@ -310,7 +623,7 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
     }
 
     private JPanel crearFila(JLabel etiqueta, JComponent campo, Dimension dimEtiqueta) {
-        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 3));
+        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         fila.setOpaque(false);
         if (etiqueta != null) {
             etiqueta.setPreferredSize(dimEtiqueta);
@@ -322,11 +635,15 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         return fila;
     }
 
+    public JMenuItem getItemActualizar() { return itemActualizar; }
     public JMenuItem getItemCerrarSesion() { return itemCerrarSesion; }
     public JTabbedPane getTabbedPane() { return tabbedPane; }
 
     public JTextField getTxtBuscarPaciente() { return txtBuscarPaciente; }
     public JButton getBtnBuscarCitas() { return btnBuscarCitas; }
+    public JButton getBtnModificarCita() { return btnModificarCita; }
+    public JButton getBtnEliminarCita() { return btnEliminarCita; }
+    public JTable getTablaCitas() { return tablaCitas; }
     public DefaultTableModel getModeloTablaCitas() { return modeloTablaCitas; }
 
     public JTextField getTxtNombrePaciente() { return txtNombrePaciente; }

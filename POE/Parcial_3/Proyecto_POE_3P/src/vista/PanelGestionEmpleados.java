@@ -1,24 +1,30 @@
 package vista;
 
-import modelo.Usuario;
+import modelo.Administrador;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.util.Objects;
 
 public class PanelGestionEmpleados extends JPanel implements FormatoVista {
-    private Usuario usuarioActual;
+    private Administrador adminActual;
 
     private JMenuBar menuBarra;
     private JMenu menuOpciones;
-    private JMenuItem itemConsultar;
+    private JMenuItem itemActualizar;
+    private JMenu menuAdmin;
     private JMenuItem itemAgregar;
-    private JMenuItem itemEliminar;
-    private JMenuItem itemModificar;
+    private JMenuItem itemConsultar;
     private JMenuItem itemCerrarSesion;
+    private ImageIcon imgRecargar;
+    private ImageIcon imgAgregarEmpleado;
+    private ImageIcon imgCerrarSesion;
+
     private JSplitPane splitPane;
     private JPanel panelIzquierdoPerfil;
     private JPanel panelDerechoLista;
@@ -40,7 +46,8 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
     private JTextField txtBuscarNombre;
     private JLabel lblFiltroTipo;
     private JComboBox<String> cmbFiltroTipo;
-    private JButton btnBuscar;
+    private JButton btnConsultar;
+    private JButton btnEliminar;
 
     private JTable tablaEmpleados;
     private DefaultTableModel modeloTabla;
@@ -49,13 +56,15 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
     private final Color COLOR_FONDO_GENERAL = new Color(15, 23, 42);
     private final Color COLOR_PANEL_SECUNDARIO = new Color(30, 41, 59);
     private final Color COLOR_TARJETA_DATOS = new Color(51, 65, 85);
+    private final Color COLOR_MENU_CLARO = new Color(100, 116, 139);
     private final Color COLOR_TEXTO_MAIN = new Color(248, 250, 252);
     private final Color COLOR_TEXTO_MUTED = new Color(148, 163, 184);
     private final Color COLOR_AZUL_ACCENT = new Color(59, 130, 246);
+    private final Color COLOR_ROJO_DANGER = new Color(225, 29, 72);
     private final Color COLOR_BORDER = new Color(71, 85, 105);
 
-    public PanelGestionEmpleados(Usuario usuarioActual) {
-        this.usuarioActual = usuarioActual;
+    public PanelGestionEmpleados(Administrador adminActual) {
+        this.adminActual = adminActual;
     }
 
     @Override
@@ -71,34 +80,36 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
     @Override
     public void instanciarComponentes() {
         menuBarra = new JMenuBar();
-        menuOpciones = new JMenu("Opciones de Gestión");
-        itemConsultar = new JMenuItem("1 - Consultar Empleados");
-        itemAgregar = new JMenuItem("2 - Agregar Empleado");
-        itemEliminar = new JMenuItem("3 - Eliminar Empleados");
-        itemModificar = new JMenuItem("4 - Modificar Empleado");
-        itemCerrarSesion = new JMenuItem("5 - Cerrar Sesión");
+        menuOpciones = new JMenu("Opciones");
+        itemActualizar = new JMenuItem("Actualizar");
+        menuAdmin = new JMenu("Opciones de Administrador");
+        itemAgregar = new JMenuItem("Registrar Empleado");
+        itemConsultar = new JMenuItem("Consultar Empleado");
+        itemCerrarSesion = new JMenuItem("Cerrar Sesión");
 
-        menuOpciones.add(itemConsultar);
-        menuOpciones.add(itemAgregar);
-        menuOpciones.add(itemEliminar);
-        menuOpciones.add(itemModificar);
+        menuAdmin.add(itemAgregar);
+        menuAdmin.add(itemConsultar);
+
+        menuOpciones.add(itemActualizar);
+        menuOpciones.add(menuAdmin);
         menuOpciones.addSeparator();
         menuOpciones.add(itemCerrarSesion);
+
         menuBarra.add(menuOpciones);
 
         panelIzquierdoPerfil = new JPanel();
         panelDerechoLista = new JPanel();
 
         lblFotoPerfil = new JLabel();
-        lblNombreAdmin = new JLabel(usuarioActual.getNombre(), SwingConstants.CENTER);
-        lblRolAdmin = new JLabel(usuarioActual.getRol(), SwingConstants.CENTER);
+        lblNombreAdmin = new JLabel(adminActual.getNombre(), SwingConstants.CENTER);
+        lblRolAdmin = new JLabel(adminActual.getRol(), SwingConstants.CENTER);
 
-        lblUsuarioVal = new JLabel(usuarioActual.getUsuario());
-        lblEdadVal = new JLabel(usuarioActual.getEdad() + " años");
-        lblTelefonoVal = new JLabel(String.valueOf(usuarioActual.getTelefono()));
-        lblTurnoVal = new JLabel(usuarioActual.getTurno() != null ? usuarioActual.getTurno() : "N/A");
-        lblSalarioVal = new JLabel("$" + usuarioActual.getSalarioBase());
-        lblDomicilioVal = new JLabel("<html>" + usuarioActual.getDomicilio() + "</html>");
+        lblUsuarioVal = new JLabel(adminActual.getUsuario());
+        lblEdadVal = new JLabel(adminActual.getEdad() + " años");
+        lblTelefonoVal = new JLabel(String.valueOf(adminActual.getTelefono()));
+        lblTurnoVal = new JLabel(adminActual.getTurno() != null ? adminActual.getTurno() : "N/A");
+        lblSalarioVal = new JLabel("$" + adminActual.getSalarioBase());
+        lblDomicilioVal = new JLabel("<html>" + adminActual.getDomicilio() + "</html>");
 
         panelFiltros = new JPanel();
         lblBuscarNombre = new JLabel("Buscar por Nombre:");
@@ -107,10 +118,11 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
 
         String[] tipos = {"Todos", "Administrador", "Recepcionista", "Doctor"};
         cmbFiltroTipo = new JComboBox<>(tipos);
-        btnBuscar = new JButton("Buscar");
+        btnConsultar = new JButton("Consultar");
+        btnEliminar = new JButton("Eliminar Empleado");
 
         String[] columnas = {
-                "Nombre", "Edad", "Teléfono", "Rol/Tipo", "Turno",
+                "ID", "Nombre", "Edad", "Teléfono", "Rol/Tipo", "Turno",
                 "Salario Base", "Título/Cédula", "Especialidad"
         };
         modeloTabla = new DefaultTableModel(columnas, 0) {
@@ -127,11 +139,10 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
 
     @Override
     public void cargarImagenes() {
-        try {
-            imgFotoPerfil = new ImageIcon(Objects.requireNonNull(getClass().getResource(usuarioActual.getUrlFoto())));
-        } catch (Exception e) {
-            imgFotoPerfil = null;
-        }
+        imgFotoPerfil = new ImageIcon(Objects.requireNonNull(getClass().getResource(adminActual.getUrlFoto())));
+        imgRecargar = new ImageIcon(Objects.requireNonNull(getClass().getResource("/imagenes/reload_icon.png")));
+        imgAgregarEmpleado = new ImageIcon(Objects.requireNonNull(getClass().getResource("/imagenes/add_user.png")));
+        imgCerrarSesion = new ImageIcon(Objects.requireNonNull(getClass().getResource("/imagenes/logout.png")));
     }
 
     @Override
@@ -146,10 +157,53 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
     public void configurarComponenetes() {
         setBackground(COLOR_FONDO_GENERAL);
 
-        menuBarra.setBackground(COLOR_PANEL_SECUNDARIO);
+        menuBarra.setBackground(COLOR_MENU_CLARO);
         menuBarra.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, COLOR_BORDER));
+
+        Font fuenteMenu = new Font("Segoe UI", Font.BOLD, 13);
+        Font fuenteSubMenu = new Font("Segoe UI", Font.BOLD, 13);
+
+        menuOpciones.setOpaque(true);
+        menuOpciones.setBackground(COLOR_MENU_CLARO);
         menuOpciones.setForeground(COLOR_TEXTO_MAIN);
-        menuOpciones.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        menuOpciones.setFont(fuenteMenu);
+        menuOpciones.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        menuOpciones.getPopupMenu().setBackground(COLOR_MENU_CLARO);
+        menuOpciones.getPopupMenu().setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
+
+        itemActualizar.setOpaque(true);
+        itemActualizar.setBackground(COLOR_MENU_CLARO);
+        itemActualizar.setForeground(COLOR_TEXTO_MAIN);
+        itemActualizar.setFont(fuenteSubMenu);
+        itemActualizar.setBorder(new EmptyBorder(6, 12, 6, 12));
+        itemActualizar.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_R, InputEvent.CTRL_DOWN_MASK));
+
+        menuAdmin.setOpaque(true);
+        menuAdmin.setBackground(COLOR_MENU_CLARO);
+        menuAdmin.setForeground(COLOR_TEXTO_MAIN);
+        menuAdmin.setFont(fuenteSubMenu);
+        menuAdmin.setBorder(new EmptyBorder(6, 12, 6, 12));
+        menuAdmin.getPopupMenu().setBackground(COLOR_MENU_CLARO);
+        menuAdmin.getPopupMenu().setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
+
+        itemAgregar.setOpaque(true);
+        itemAgregar.setBackground(COLOR_MENU_CLARO);
+        itemAgregar.setForeground(COLOR_TEXTO_MAIN);
+        itemAgregar.setFont(fuenteSubMenu);
+        itemAgregar.setBorder(new EmptyBorder(6, 12, 6, 12));
+
+        itemConsultar.setOpaque(true);
+        itemConsultar.setBackground(COLOR_MENU_CLARO);
+        itemConsultar.setForeground(COLOR_TEXTO_MAIN);
+        itemConsultar.setFont(fuenteSubMenu);
+        itemConsultar.setBorder(new EmptyBorder(6, 12, 6, 12));
+
+        itemCerrarSesion.setOpaque(true);
+        itemCerrarSesion.setBackground(COLOR_MENU_CLARO);
+        itemCerrarSesion.setForeground(new Color(254, 202, 202));
+        itemCerrarSesion.setFont(fuenteMenu);
+        itemCerrarSesion.setBorder(new EmptyBorder(6, 12, 6, 12));
+        itemCerrarSesion.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         panelIzquierdoPerfil.setBackground(COLOR_PANEL_SECUNDARIO);
         panelIzquierdoPerfil.setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -195,11 +249,19 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
         cmbFiltroTipo.setForeground(COLOR_TEXTO_MAIN);
         cmbFiltroTipo.setBackground(COLOR_FONDO_GENERAL);
 
-        btnBuscar.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnBuscar.setForeground(Color.WHITE);
-        btnBuscar.setBackground(COLOR_AZUL_ACCENT);
-        btnBuscar.setFocusPainted(false);
-        btnBuscar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        btnConsultar.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnConsultar.setForeground(Color.WHITE);
+        btnConsultar.setBackground(COLOR_AZUL_ACCENT);
+        btnConsultar.setFocusPainted(false);
+        btnConsultar.setBorder(new EmptyBorder(7, 16, 7, 16));
+        btnConsultar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+
+        btnEliminar.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        btnEliminar.setForeground(Color.WHITE);
+        btnEliminar.setBackground(COLOR_ROJO_DANGER);
+        btnEliminar.setFocusPainted(false);
+        btnEliminar.setBorder(new EmptyBorder(7, 16, 7, 16));
+        btnEliminar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         tablaEmpleados.setBackground(COLOR_PANEL_SECUNDARIO);
         tablaEmpleados.setForeground(COLOR_TEXTO_MAIN);
@@ -208,6 +270,26 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
         tablaEmpleados.setFont(new Font("Segoe UI", Font.PLAIN, 13));
         tablaEmpleados.setSelectionBackground(COLOR_AZUL_ACCENT);
         tablaEmpleados.setSelectionForeground(Color.WHITE);
+        tablaEmpleados.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tablaEmpleados.setRowSelectionAllowed(true);
+        tablaEmpleados.setColumnSelectionAllowed(false);
+
+        DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
+        centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
+        tablaEmpleados.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+        tablaEmpleados.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
+
+        tablaEmpleados.getColumnModel().getColumn(0).setPreferredWidth(45);
+        tablaEmpleados.getColumnModel().getColumn(0).setMaxWidth(60);
+        tablaEmpleados.getColumnModel().getColumn(1).setPreferredWidth(190);
+        tablaEmpleados.getColumnModel().getColumn(2).setPreferredWidth(55);
+        tablaEmpleados.getColumnModel().getColumn(2).setMaxWidth(70);
+        tablaEmpleados.getColumnModel().getColumn(3).setPreferredWidth(105);
+        tablaEmpleados.getColumnModel().getColumn(4).setPreferredWidth(120);
+        tablaEmpleados.getColumnModel().getColumn(5).setPreferredWidth(85);
+        tablaEmpleados.getColumnModel().getColumn(6).setPreferredWidth(95);
+        tablaEmpleados.getColumnModel().getColumn(7).setPreferredWidth(95);
+        tablaEmpleados.getColumnModel().getColumn(8).setPreferredWidth(140);
 
         tablaEmpleados.getTableHeader().setBackground(COLOR_TARJETA_DATOS);
         tablaEmpleados.getTableHeader().setForeground(COLOR_TEXTO_MAIN);
@@ -229,6 +311,18 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
         if (imgFotoPerfil != null) {
             Image img = imgFotoPerfil.getImage().getScaledInstance(110, 110, Image.SCALE_SMOOTH);
             lblFotoPerfil.setIcon(new ImageIcon(img));
+        }
+        if (imgRecargar != null) {
+            Image img = imgRecargar.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+            itemActualizar.setIcon(new ImageIcon(img));
+        }
+        if (imgAgregarEmpleado != null) {
+            Image img = imgAgregarEmpleado.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+            itemAgregar.setIcon(new ImageIcon(img));
+        }
+        if (imgCerrarSesion != null) {
+            Image img = imgCerrarSesion.getImage().getScaledInstance(20, 20, Image.SCALE_SMOOTH);
+            itemCerrarSesion.setIcon(new ImageIcon(img));
         }
     }
 
@@ -260,14 +354,14 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
         panelGridDatos.add(crearBloqueDato("DOMICILIO", lblDomicilioVal));
 
         panelIzquierdoPerfil.add(panelGridDatos);
-
         panelIzquierdoPerfil.add(Box.createVerticalGlue());
 
         panelFiltros.add(lblBuscarNombre);
         panelFiltros.add(txtBuscarNombre);
         panelFiltros.add(lblFiltroTipo);
         panelFiltros.add(cmbFiltroTipo);
-        panelFiltros.add(btnBuscar);
+        panelFiltros.add(btnConsultar);
+        panelFiltros.add(btnEliminar);
 
         panelDerechoLista.add(panelFiltros, BorderLayout.NORTH);
         panelDerechoLista.add(scrollTabla, BorderLayout.CENTER);
@@ -275,9 +369,6 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
         add(splitPane, BorderLayout.CENTER);
     }
 
-    /**
-     * Genera un bloque estructurado con título tenue superior y valor resaltado inferior
-     */
     private JPanel crearBloqueDato(String etiqueta, JLabel lblValor) {
         JPanel bloque = new JPanel();
         bloque.setLayout(new BoxLayout(bloque, BoxLayout.Y_AXIS));
@@ -301,11 +392,15 @@ public class PanelGestionEmpleados extends JPanel implements FormatoVista {
         return bloque;
     }
 
-    public JButton getBtnBuscar() { return btnBuscar; }
+    public JButton getBtnConsultar() { return btnConsultar; }
+    public JButton getBtnEliminar() { return btnEliminar; }
     public JTextField getTxtBuscarNombre() { return txtBuscarNombre; }
     public JComboBox<String> getCmbFiltroTipo() { return cmbFiltroTipo; }
+    public JTable getTablaEmpleados() { return tablaEmpleados; }
     public DefaultTableModel getModeloTabla() { return modeloTabla; }
     public JMenuBar getMenuBarra() { return menuBarra; }
-    public JMenuItem getItemCerrarSesion() { return itemCerrarSesion; }
+    public JMenuItem getItemActualizar() { return itemActualizar; }
     public JMenuItem getItemAgregar() { return itemAgregar; }
+    public JMenuItem getItemConsultar() { return itemConsultar; }
+    public JMenuItem getItemCerrarSesion() { return itemCerrarSesion; }
 }

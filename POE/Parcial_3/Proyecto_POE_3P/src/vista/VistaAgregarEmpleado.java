@@ -36,9 +36,18 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
     private JButton btnGuardar;
     private JButton btnCancelar;
 
+    private final Color COLOR_FONDO_GENERAL = new Color(15, 23, 42);
+    private final Color COLOR_PANEL_SECUNDARIO = new Color(30, 41, 59);
+    private final Color COLOR_TARJETA_DATOS = new Color(51, 65, 85);
+    private final Color COLOR_TEXTO_MAIN = new Color(248, 250, 252);
+    private final Color COLOR_TEXTO_MUTED = new Color(148, 163, 184);
+    private final Color COLOR_AZUL_ACCENT = new Color(59, 130, 246);
+    private final Color COLOR_ROJO_DANGER = new Color(225, 29, 72);
+    private final Color COLOR_BORDER = new Color(71, 85, 105);
+
     public VistaAgregarEmpleado(Frame padre) {
         super(padre, "Agregar Nuevo Empleado", true);
-        setSize(520, 720);
+        setSize(540, 740);
         setLocationRelativeTo(padre);
         setResizable(false);
 
@@ -65,17 +74,18 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
 
         lblTituloModal = new JLabel("REGISTRO DE NUEVO EMPLEADO", SwingConstants.CENTER);
 
-        txtNombre = new JTextField(20);
+        txtNombre = new JTextField(22);
         spnEdad = new JSpinner(new SpinnerNumberModel(25, 18, 80, 1));
-        txtTelefono = new JTextField(20);
+        txtTelefono = new JTextField(22);
 
-        txtDomicilio = new JTextArea(3, 20);
+        txtDomicilio = new JTextArea(3, 22);
         txtDomicilio.setLineWrap(true);
+        txtDomicilio.setWrapStyleWord(true);
         scrollDomicilio = new JScrollPane(txtDomicilio);
 
-        txtSalario = new JTextField(20);
+        txtSalario = new JTextField(22);
         lblEspecialidad = new JLabel("Especialidad:");
-        txtEspecialidad = new JTextField(20);
+        txtEspecialidad = new JTextField(22);
 
         String[] roles = {"DOCTOR", "RECEPCIONISTA", "ADMINISTRADOR"};
         cmbRol = new JComboBox<>(roles);
@@ -86,16 +96,13 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
         grupoTurno.add(rbtMatutino);
         grupoTurno.add(rbtVespertino);
         panelTurno = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
-        panelTurno.setOpaque(false);
-        panelTurno.add(rbtMatutino);
-        panelTurno.add(rbtVespertino);
 
         chkCedula = new JCheckBox("¿Cuenta con título/cédula profesional activa?");
 
         lblUsuario = new JLabel("Nombre de Usuario:");
-        txtUsuario = new JTextField(20);
+        txtUsuario = new JTextField(22);
         lblPassword = new JLabel("Contraseña:");
-        txtPassword = new JPasswordField(20);
+        txtPassword = new JPasswordField(22);
 
         btnGuardar = new JButton("Guardar Empleado");
         btnCancelar = new JButton("Cancelar");
@@ -109,6 +116,8 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
         txtPassword.setEnabled(!esDoctor);
         lblUsuario.setEnabled(!esDoctor);
         lblPassword.setEnabled(!esDoctor);
+        txtUsuario.setBackground(!esDoctor ? COLOR_FONDO_GENERAL : COLOR_TARJETA_DATOS);
+        txtPassword.setBackground(!esDoctor ? COLOR_FONDO_GENERAL : COLOR_TARJETA_DATOS);
 
         if (esDoctor) {
             txtUsuario.setText("");
@@ -118,6 +127,7 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
         txtEspecialidad.setEnabled(esDoctor);
         lblEspecialidad.setEnabled(esDoctor);
         chkCedula.setEnabled(esDoctor);
+        txtEspecialidad.setBackground(esDoctor ? COLOR_FONDO_GENERAL : COLOR_TARJETA_DATOS);
 
         if (!esDoctor) {
             txtEspecialidad.setText("");
@@ -129,7 +139,6 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
     public void definirLayout() {
         panelPrincipal.setLayout(new BorderLayout(10, 15));
         panelFormulario.setLayout(new BoxLayout(panelFormulario, BoxLayout.Y_AXIS));
-        panelFormulario.setOpaque(false);
     }
 
     @Override
@@ -137,23 +146,94 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
 
     @Override
     public void configurarComponenetes() {
-        panelPrincipal.setBorder(new EmptyBorder(20, 20, 20, 20));
-        panelPrincipal.setBackground(Color.WHITE);
+        panelPrincipal.setBackground(COLOR_PANEL_SECUNDARIO);
+        panelPrincipal.setBorder(new EmptyBorder(22, 26, 22, 26));
+
+        panelFormulario.setOpaque(false);
+        panelTurno.setOpaque(false);
 
         lblTituloModal.setFont(new Font("Segoe UI", Font.BOLD, 18));
-        lblTituloModal.setForeground(new Color(30, 41, 59));
+        lblTituloModal.setForeground(COLOR_TEXTO_MAIN);
+        lblTituloModal.setBorder(new EmptyBorder(0, 0, 8, 0));
+
+        estilizarCampoTexto(txtNombre);
+        estilizarCampoTexto(txtTelefono);
+        estilizarCampoTexto(txtSalario);
+        estilizarCampoTexto(txtEspecialidad);
+        estilizarCampoTexto(txtUsuario);
+        estilizarCampoTexto(txtPassword);
+
+        txtDomicilio.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        txtDomicilio.setForeground(COLOR_TEXTO_MAIN);
+        txtDomicilio.setBackground(COLOR_FONDO_GENERAL);
+        txtDomicilio.setCaretColor(COLOR_TEXTO_MAIN);
+        txtDomicilio.setBorder(new EmptyBorder(6, 8, 6, 8));
+
+        scrollDomicilio.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1, true));
+        scrollDomicilio.getViewport().setBackground(COLOR_FONDO_GENERAL);
+
+        cmbRol.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cmbRol.setForeground(COLOR_TEXTO_MAIN);
+        cmbRol.setBackground(COLOR_FONDO_GENERAL);
+
+        spnEdad.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        JSpinner.DefaultEditor editorEdad = (JSpinner.DefaultEditor) spnEdad.getEditor();
+        editorEdad.getTextField().setBackground(COLOR_FONDO_GENERAL);
+        editorEdad.getTextField().setForeground(COLOR_TEXTO_MAIN);
+        editorEdad.getTextField().setCaretColor(COLOR_TEXTO_MAIN);
+        spnEdad.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1, true));
+
+        rbtMatutino.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        rbtMatutino.setForeground(COLOR_TEXTO_MAIN);
+        rbtMatutino.setOpaque(false);
+        rbtMatutino.setFocusPainted(false);
+
+        rbtVespertino.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        rbtVespertino.setForeground(COLOR_TEXTO_MAIN);
+        rbtVespertino.setOpaque(false);
+        rbtVespertino.setFocusPainted(false);
+
+        chkCedula.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        chkCedula.setForeground(COLOR_TEXTO_MAIN);
+        chkCedula.setOpaque(false);
+        chkCedula.setFocusPainted(false);
 
         btnGuardar.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnGuardar.setBackground(new Color(37, 99, 235));
+        btnGuardar.setBackground(COLOR_AZUL_ACCENT);
         btnGuardar.setForeground(Color.WHITE);
         btnGuardar.setFocusPainted(false);
+        btnGuardar.setBorder(new EmptyBorder(9, 18, 9, 18));
         btnGuardar.setCursor(new Cursor(Cursor.HAND_CURSOR));
 
         btnCancelar.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        btnCancelar.setBackground(new Color(225, 29, 72));
+        btnCancelar.setBackground(COLOR_ROJO_DANGER);
         btnCancelar.setForeground(Color.WHITE);
         btnCancelar.setFocusPainted(false);
+        btnCancelar.setBorder(new EmptyBorder(9, 18, 9, 18));
         btnCancelar.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    }
+
+    private void estilizarCampoTexto(JTextField campo) {
+        campo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        campo.setForeground(COLOR_TEXTO_MAIN);
+        campo.setBackground(COLOR_FONDO_GENERAL);
+        campo.setCaretColor(COLOR_TEXTO_MAIN);
+        campo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(6, 10, 6, 10)
+        ));
+    }
+
+    private JLabel crearEtiqueta(String texto) {
+        JLabel lbl = new JLabel(texto);
+        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setForeground(COLOR_TEXTO_MUTED);
+        return lbl;
+    }
+
+    private void estilizarEtiquetaExistente(JLabel lbl) {
+        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setForeground(COLOR_TEXTO_MUTED);
     }
 
     @Override
@@ -161,18 +241,25 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
 
     @Override
     public void agregarComponentes() {
-        Dimension dimEtiqueta = new Dimension(140, 25);
+        Dimension dimEtiqueta = new Dimension(150, 26);
 
-        panelFormulario.add(crearFilaFormulario(new JLabel("Tipo de Empleado:"), cmbRol, dimEtiqueta));
-        panelFormulario.add(crearFilaFormulario(new JLabel("Nombre Completo:"), txtNombre, dimEtiqueta));
-        panelFormulario.add(crearFilaFormulario(new JLabel("Edad:"), spnEdad, dimEtiqueta));
-        panelFormulario.add(crearFilaFormulario(new JLabel("Teléfono:"), txtTelefono, dimEtiqueta));
-        panelFormulario.add(crearFilaFormulario(new JLabel("Domicilio:"), scrollDomicilio, dimEtiqueta));
-        panelFormulario.add(crearFilaFormulario(new JLabel("Salario Base:"), txtSalario, dimEtiqueta));
-        panelFormulario.add(crearFilaFormulario(new JLabel("Turno Asignado:"), panelTurno, dimEtiqueta));
+        estilizarEtiquetaExistente(lblEspecialidad);
+        estilizarEtiquetaExistente(lblUsuario);
+        estilizarEtiquetaExistente(lblPassword);
+
+        panelTurno.add(rbtMatutino);
+        panelTurno.add(rbtVespertino);
+
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Tipo de Empleado:"), cmbRol, dimEtiqueta));
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Nombre Completo:"), txtNombre, dimEtiqueta));
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Edad:"), spnEdad, dimEtiqueta));
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Teléfono:"), txtTelefono, dimEtiqueta));
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Domicilio:"), scrollDomicilio, dimEtiqueta));
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Salario Base:"), txtSalario, dimEtiqueta));
+        panelFormulario.add(crearFilaFormulario(crearEtiqueta("Turno Asignado:"), panelTurno, dimEtiqueta));
         panelFormulario.add(crearFilaFormulario(lblEspecialidad, txtEspecialidad, dimEtiqueta));
 
-        JPanel panelChk = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        JPanel panelChk = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         panelChk.setOpaque(false);
         panelChk.add(chkCedula);
         panelFormulario.add(panelChk);
@@ -193,7 +280,7 @@ public class VistaAgregarEmpleado extends JDialog implements FormatoVista {
     }
 
     private JPanel crearFilaFormulario(JLabel etiqueta, JComponent campo, Dimension dimEtiqueta) {
-        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 2));
+        JPanel fila = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 4));
         fila.setOpaque(false);
 
         if (etiqueta != null) {

@@ -1,6 +1,8 @@
 package controlador;
 
-import modelo.Clinica;
+import dao.UsuarioDAO;
+import dao.UsuarioDAOImp;
+import modelo.Administrador;
 import modelo.Usuario;
 import vista.PanelGestionCitas;
 import vista.PanelGestionEmpleados;
@@ -12,48 +14,51 @@ import java.awt.event.ActionListener;
 
 public class ControlLogin implements ActionListener {
     private VistaLogin ventanaLogin = null;
+    private UsuarioDAO usuarioDAO;
 
     public ControlLogin(VistaLogin ventanaLogin) {
         this.ventanaLogin = ventanaLogin;
+        this.usuarioDAO = new UsuarioDAOImp();
         ventanaLogin.getBtnIngresar().addActionListener(this);
     }
 
     @Override
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == ventanaLogin.getBtnIngresar()) {
-            String usuario = ventanaLogin.getTxtUsuario().getText();
+            String username = ventanaLogin.getTxtUsuario().getText();
             String contrasena = ventanaLogin.getTxtContrasena().getText();
 
             boolean credencialesValidas = false;
 
-            for (Usuario u : Clinica.usuarios) {
-                if (u.getUsuario().equals(usuario) && u.getContrasena().equals(contrasena)) {
-                    credencialesValidas = true;
-                    ventanaLogin.getLblMensaje().setText("");
+            Usuario usuarioIniciado = usuarioDAO.consultarPorCuenta(username, contrasena);
 
-                    VistaPrincipal ventanaPrincipal = new VistaPrincipal(ventanaLogin, u);
+            if (usuarioIniciado != null) {
+                credencialesValidas = true;
+                ventanaLogin.getLblMensaje().setText("");
 
-                    String rol = u.getRol().toUpperCase();
+                VistaPrincipal ventanaPrincipal = new VistaPrincipal(ventanaLogin, usuarioIniciado);
 
-                    if (rol.equals("ADMINISTRADOR")) {
-                        PanelGestionEmpleados panelEmpleados = new PanelGestionEmpleados(u);
-                        panelEmpleados.mostrarVentana();
+                String rol = usuarioIniciado.getRol().toUpperCase();
 
-                        ventanaPrincipal.setPanelEmpleados(panelEmpleados);
-                        new ControlAdmin(ventanaPrincipal);
+                if (rol.equals("ADMINISTRADOR")) {
+                    System.out.println("Ingresando como ADMINISTRADOR");
+                    PanelGestionEmpleados panelEmpleados = new PanelGestionEmpleados(new Administrador(usuarioIniciado));
+                    panelEmpleados.mostrarVentana();
 
-                    } else if (rol.equals("RECEPCION")) {
-                        PanelGestionCitas panelCitas = new PanelGestionCitas(u);
-                        panelCitas.mostrarVentana();
+                    ventanaPrincipal.setPanelEmpleados(panelEmpleados);
+                    new ControlAdmin(ventanaPrincipal);
 
-                        ventanaPrincipal.setPanelCitas(panelCitas);
-                        new ControlRecepcion(ventanaPrincipal);
-                    }
+                } else if (rol.equals("RECEPCIONISTA")) {
+                    System.out.println("Ingresando como RECEPCIONISTA");
+                    PanelGestionCitas panelCitas = new PanelGestionCitas(usuarioIniciado);
+                    panelCitas.mostrarVentana();
 
-                    ventanaPrincipal.mostrarVentana();
-                    ventanaLogin.setVisible(false);
-                    break;
+                    ventanaPrincipal.setPanelCitas(panelCitas);
+                    new ControlRecepcion(ventanaPrincipal);
                 }
+
+                ventanaPrincipal.mostrarVentana();
+                ventanaLogin.setVisible(false);
             }
 
             if (!credencialesValidas) {
