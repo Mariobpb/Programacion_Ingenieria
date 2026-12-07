@@ -18,6 +18,8 @@ public class PacienteDAOImp implements PacienteDAO {
             "nombre = ?, edad = ?, telefono = ?, restricciones = ? " +
             "WHERE id_paciente = ?;";
 
+    private final String stEliminarPaciente = "DELETE FROM pacientes WHERE id_paciente = ?;";
+
     private final String stConsultarPacientePorID = "SELECT id_paciente, nombre, edad, telefono, restricciones " +
             "FROM pacientes WHERE id_paciente = ?;";
 
@@ -68,7 +70,14 @@ public class PacienteDAOImp implements PacienteDAO {
 
     @Override
     public void eliminar(int idPaciente) {
+        try (Connection conexion = ConexionBD.obtenerConexion();
+             PreparedStatement ps = conexion.prepareStatement(stEliminarPaciente)) {
 
+            ps.setInt(1, idPaciente);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            System.out.println("Error al eliminar el paciente: " + e.getMessage());
+        }
     }
 
     @Override

@@ -35,6 +35,17 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
     private DefaultTableModel modeloTablaCitas;
     private JScrollPane scrollTablaCitas;
 
+    private JPanel panelPacientesRegistrados;
+    private JPanel panelFiltrosPacientes;
+    private JLabel lblBuscarListaPaciente;
+    private JTextField txtBuscarListaPaciente;
+    private JButton btnBuscarPacientes;
+    private JButton btnModificarPaciente;
+    private JButton btnEliminarPaciente;
+    private JTable tablaPacientes;
+    private DefaultTableModel modeloTablaPacientes;
+    private JScrollPane scrollTablaPacientes;
+
     private JPanel panelContenedorPaciente;
     private JPanel panelAgregarPaciente;
     private JLabel lblTituloAgregarPaciente;
@@ -140,6 +151,25 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         };
         tablaCitas = new JTable(modeloTablaCitas);
         scrollTablaCitas = new JScrollPane(tablaCitas);
+
+        panelPacientesRegistrados = new JPanel(new BorderLayout(10, 12));
+        panelFiltrosPacientes = new JPanel(new FlowLayout(FlowLayout.LEFT, 12, 10));
+
+        lblBuscarListaPaciente = new JLabel("Buscar Paciente:");
+        txtBuscarListaPaciente = new JTextField(18);
+        btnBuscarPacientes = new JButton("Buscar");
+        btnModificarPaciente = new JButton("Modificar Paciente");
+        btnEliminarPaciente = new JButton("Eliminar Paciente");
+
+        String[] columnasPacientes = {"ID", "Nombre Completo", "Edad", "Teléfono", "Restricciones / Notas"};
+        modeloTablaPacientes = new DefaultTableModel(columnasPacientes, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        tablaPacientes = new JTable(modeloTablaPacientes);
+        scrollTablaPacientes = new JScrollPane(tablaPacientes);
 
         panelContenedorPaciente = new JPanel(new GridBagLayout());
         panelAgregarPaciente = new JPanel();
@@ -277,50 +307,45 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
 
         estilizarCampoTexto(txtBuscarPaciente);
 
-        btnBuscarCitas.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnBuscarCitas.setForeground(Color.WHITE);
-        btnBuscarCitas.setBackground(COLOR_AZUL_ACCENT);
-        btnBuscarCitas.setFocusPainted(false);
-        btnBuscarCitas.setBorder(new EmptyBorder(7, 16, 7, 16));
-        btnBuscarCitas.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        estilizarBotonAccionTabla(btnBuscarCitas, COLOR_AZUL_ACCENT);
+        estilizarBotonAccionTabla(btnModificarCita, COLOR_AMBAR_WARNING);
+        estilizarBotonAccionTabla(btnEliminarCita, COLOR_ROJO_DANGER);
 
-        btnModificarCita.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnModificarCita.setForeground(Color.WHITE);
-        btnModificarCita.setBackground(COLOR_AMBAR_WARNING);
-        btnModificarCita.setFocusPainted(false);
-        btnModificarCita.setBorder(new EmptyBorder(7, 16, 7, 16));
-        btnModificarCita.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        btnEliminarCita.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        btnEliminarCita.setForeground(Color.WHITE);
-        btnEliminarCita.setBackground(COLOR_ROJO_DANGER);
-        btnEliminarCita.setFocusPainted(false);
-        btnEliminarCita.setBorder(new EmptyBorder(7, 16, 7, 16));
-        btnEliminarCita.setCursor(new Cursor(Cursor.HAND_CURSOR));
-
-        tablaCitas.setBackground(COLOR_PANEL_SECUNDARIO);
-        tablaCitas.setForeground(COLOR_TEXTO_MAIN);
-        tablaCitas.setGridColor(COLOR_BORDER);
-        tablaCitas.setRowHeight(32);
-        tablaCitas.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        tablaCitas.setSelectionBackground(COLOR_AZUL_ACCENT);
-        tablaCitas.setSelectionForeground(Color.WHITE);
-        tablaCitas.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        tablaCitas.setRowSelectionAllowed(true);
-        tablaCitas.setColumnSelectionAllowed(false);
+        estilizarTabla(tablaCitas, scrollTablaCitas);
 
         DefaultTableCellRenderer centerRenderer = new DefaultTableCellRenderer();
         centerRenderer.setHorizontalAlignment(SwingConstants.CENTER);
         tablaCitas.getColumnModel().getColumn(5).setCellRenderer(centerRenderer);
         tablaCitas.getColumnModel().getColumn(6).setCellRenderer(centerRenderer);
 
-        tablaCitas.getTableHeader().setBackground(COLOR_TARJETA_DATOS);
-        tablaCitas.getTableHeader().setForeground(COLOR_TEXTO_MAIN);
-        tablaCitas.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
-        tablaCitas.getTableHeader().setPreferredSize(new Dimension(0, 35));
+        panelPacientesRegistrados.setBackground(COLOR_FONDO_GENERAL);
+        panelPacientesRegistrados.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-        scrollTablaCitas.getViewport().setBackground(COLOR_FONDO_GENERAL);
-        scrollTablaCitas.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
+        panelFiltrosPacientes.setBackground(COLOR_PANEL_SECUNDARIO);
+        panelFiltrosPacientes.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(COLOR_BORDER, 1, true),
+                new EmptyBorder(4, 10, 4, 10)
+        ));
+
+        lblBuscarListaPaciente.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lblBuscarListaPaciente.setForeground(COLOR_TEXTO_MUTED);
+
+        estilizarCampoTexto(txtBuscarListaPaciente);
+
+        estilizarBotonAccionTabla(btnBuscarPacientes, COLOR_AZUL_ACCENT);
+        estilizarBotonAccionTabla(btnModificarPaciente, COLOR_AMBAR_WARNING);
+        estilizarBotonAccionTabla(btnEliminarPaciente, COLOR_ROJO_DANGER);
+
+        estilizarTabla(tablaPacientes, scrollTablaPacientes);
+        tablaPacientes.getColumnModel().getColumn(0).setCellRenderer(centerRenderer);
+        tablaPacientes.getColumnModel().getColumn(2).setCellRenderer(centerRenderer);
+        tablaPacientes.getColumnModel().getColumn(0).setPreferredWidth(50);
+        tablaPacientes.getColumnModel().getColumn(0).setMaxWidth(70);
+        tablaPacientes.getColumnModel().getColumn(1).setPreferredWidth(220);
+        tablaPacientes.getColumnModel().getColumn(2).setPreferredWidth(65);
+        tablaPacientes.getColumnModel().getColumn(2).setMaxWidth(80);
+        tablaPacientes.getColumnModel().getColumn(3).setPreferredWidth(130);
+        tablaPacientes.getColumnModel().getColumn(4).setPreferredWidth(350);
 
         panelContenedorPaciente.setBackground(COLOR_FONDO_GENERAL);
         panelContenedorPaciente.setBorder(new EmptyBorder(20, 20, 20, 20));
@@ -378,6 +403,36 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
 
         estilizarBotonPrimario(btnAgendar);
         estilizarBotonSecundario(btnLimpiarFormulario);
+    }
+
+    private void estilizarTabla(JTable tabla, JScrollPane scroll) {
+        tabla.setBackground(COLOR_PANEL_SECUNDARIO);
+        tabla.setForeground(COLOR_TEXTO_MAIN);
+        tabla.setGridColor(COLOR_BORDER);
+        tabla.setRowHeight(32);
+        tabla.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        tabla.setSelectionBackground(COLOR_AZUL_ACCENT);
+        tabla.setSelectionForeground(Color.WHITE);
+        tabla.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        tabla.setRowSelectionAllowed(true);
+        tabla.setColumnSelectionAllowed(false);
+
+        tabla.getTableHeader().setBackground(COLOR_TARJETA_DATOS);
+        tabla.getTableHeader().setForeground(COLOR_TEXTO_MAIN);
+        tabla.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tabla.getTableHeader().setPreferredSize(new Dimension(0, 35));
+
+        scroll.getViewport().setBackground(COLOR_FONDO_GENERAL);
+        scroll.setBorder(BorderFactory.createLineBorder(COLOR_BORDER, 1));
+    }
+
+    private void estilizarBotonAccionTabla(JButton boton, Color colorFondo) {
+        boton.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        boton.setForeground(Color.WHITE);
+        boton.setBackground(colorFondo);
+        boton.setFocusPainted(false);
+        boton.setBorder(new EmptyBorder(7, 16, 7, 16));
+        boton.setCursor(new Cursor(Cursor.HAND_CURSOR));
     }
 
     private void configurarTabbedPaneOscuro() {
@@ -558,6 +613,15 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         panelCitasProgramadas.add(panelFiltrosCitas, BorderLayout.NORTH);
         panelCitasProgramadas.add(scrollTablaCitas, BorderLayout.CENTER);
 
+        panelFiltrosPacientes.add(lblBuscarListaPaciente);
+        panelFiltrosPacientes.add(txtBuscarListaPaciente);
+        panelFiltrosPacientes.add(btnBuscarPacientes);
+        panelFiltrosPacientes.add(btnModificarPaciente);
+        panelFiltrosPacientes.add(btnEliminarPaciente);
+
+        panelPacientesRegistrados.add(panelFiltrosPacientes, BorderLayout.NORTH);
+        panelPacientesRegistrados.add(scrollTablaPacientes, BorderLayout.CENTER);
+
         Dimension dimEtiqueta = new Dimension(170, 26);
 
         panelAgregarPaciente.add(lblTituloAgregarPaciente);
@@ -610,6 +674,7 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
         panelContenedorCita.add(panelAgendarCita);
 
         tabbedPane.addTab("Citas Programadas", panelCitasProgramadas);
+        tabbedPane.addTab("Pacientes Registrados", panelPacientesRegistrados);
         tabbedPane.addTab("Agregar Paciente", panelContenedorPaciente);
         tabbedPane.addTab("Agendar Cita", panelContenedorCita);
 
@@ -645,6 +710,13 @@ public class PanelGestionCitas extends JPanel implements FormatoVista {
     public JButton getBtnEliminarCita() { return btnEliminarCita; }
     public JTable getTablaCitas() { return tablaCitas; }
     public DefaultTableModel getModeloTablaCitas() { return modeloTablaCitas; }
+
+    public JTextField getTxtBuscarListaPaciente() { return txtBuscarListaPaciente; }
+    public JButton getBtnBuscarPacientes() { return btnBuscarPacientes; }
+    public JButton getBtnModificarPaciente() { return btnModificarPaciente; }
+    public JButton getBtnEliminarPaciente() { return btnEliminarPaciente; }
+    public JTable getTablaPacientes() { return tablaPacientes; }
+    public DefaultTableModel getModeloTablaPacientes() { return modeloTablaPacientes; }
 
     public JTextField getTxtNombrePaciente() { return txtNombrePaciente; }
     public JSpinner getSpnEdadPaciente() { return spnEdadPaciente; }

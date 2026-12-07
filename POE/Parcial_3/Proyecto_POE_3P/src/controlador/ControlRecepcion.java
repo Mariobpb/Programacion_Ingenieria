@@ -11,6 +11,7 @@ import modelo.Doctor;
 import modelo.Paciente;
 import vista.PanelGestionCitas;
 import vista.VistaModificarCita;
+import vista.VistaModificarPaciente;
 import vista.VistaPrincipal;
 
 import javax.swing.*;
@@ -29,12 +30,14 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
     private VistaPrincipal vistaPrincipal;
     private PanelGestionCitas vistaCitas;
     private VistaModificarCita ventanaModificar;
+    private VistaModificarPaciente ventanaModificarPaciente;
     private PacienteDAO pacienteDAO;
     private DoctorDAO doctorDAO;
     private CitaDAO citaDAO;
     private List<Paciente> listaPacientes;
     private List<Doctor> listaDoctores;
     private List<Cita> citasMostradas;
+    private List<Paciente> pacientesMostrados;
 
     public ControlRecepcion(VistaPrincipal vistaPrincipal) {
         this.vistaPrincipal = vistaPrincipal;
@@ -45,6 +48,7 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         this.listaPacientes = new ArrayList<>();
         this.listaDoctores = new ArrayList<>();
         this.citasMostradas = new ArrayList<>();
+        this.pacientesMostrados = new ArrayList<>();
 
         this.vistaCitas.getItemActualizar().addActionListener(this);
         this.vistaCitas.getItemCerrarSesion().addActionListener(this);
@@ -52,6 +56,7 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         this.vistaCitas.getBtnLimpiarPaciente().addActionListener(this);
         this.vistaCitas.getBtnAgendar().addActionListener(this);
         this.vistaCitas.getBtnLimpiarFormulario().addActionListener(this);
+
         this.vistaCitas.getBtnBuscarCitas().addActionListener(this);
         this.vistaCitas.getTxtBuscarPaciente().addActionListener(this);
         this.vistaCitas.getBtnModificarCita().addActionListener(this);
@@ -60,12 +65,21 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         this.vistaCitas.getBtnEliminarCita().setEnabled(false);
         this.vistaCitas.getTablaCitas().getSelectionModel().addListSelectionListener(this);
 
+        this.vistaCitas.getBtnBuscarPacientes().addActionListener(this);
+        this.vistaCitas.getTxtBuscarListaPaciente().addActionListener(this);
+        this.vistaCitas.getBtnModificarPaciente().addActionListener(this);
+        this.vistaCitas.getBtnEliminarPaciente().addActionListener(this);
+        this.vistaCitas.getBtnModificarPaciente().setEnabled(false);
+        this.vistaCitas.getBtnEliminarPaciente().setEnabled(false);
+        this.vistaCitas.getTablaPacientes().getSelectionModel().addListSelectionListener(this);
+
         inicializarDatos();
     }
 
     private void inicializarDatos() {
         actualizarCombosYListas();
         cargarTablaCitas();
+        cargarTablaPacientes();
     }
 
     private void actualizarCombosYListas() {
@@ -87,9 +101,15 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
     @Override
     public void valueChanged(ListSelectionEvent e) {
         if (!e.getValueIsAdjusting()) {
-            boolean haySeleccion = vistaCitas.getTablaCitas().getSelectedRow() >= 0;
-            vistaCitas.getBtnModificarCita().setEnabled(haySeleccion);
-            vistaCitas.getBtnEliminarCita().setEnabled(haySeleccion);
+            if (e.getSource() == vistaCitas.getTablaCitas().getSelectionModel()) {
+                boolean haySeleccionCita = vistaCitas.getTablaCitas().getSelectedRow() >= 0;
+                vistaCitas.getBtnModificarCita().setEnabled(haySeleccionCita);
+                vistaCitas.getBtnEliminarCita().setEnabled(haySeleccionCita);
+            } else if (e.getSource() == vistaCitas.getTablaPacientes().getSelectionModel()) {
+                boolean haySeleccionPaciente = vistaCitas.getTablaPacientes().getSelectedRow() >= 0;
+                vistaCitas.getBtnModificarPaciente().setEnabled(haySeleccionPaciente);
+                vistaCitas.getBtnEliminarPaciente().setEnabled(haySeleccionPaciente);
+            }
         }
     }
 
@@ -97,8 +117,10 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
     public void actionPerformed(ActionEvent e) {
         if (e.getSource() == vistaCitas.getItemActualizar()) {
             actualizarCombosYListas();
-            String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim().toLowerCase();
-            cargarTablaCitas(filtro);
+            String filtroCitas = vistaCitas.getTxtBuscarPaciente().getText().trim();
+            cargarTablaCitas(filtroCitas);
+            String filtroPacientes = vistaCitas.getTxtBuscarListaPaciente().getText().trim();
+            cargarTablaPacientes(filtroPacientes);
             return;
         }
 
@@ -128,7 +150,7 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         }
 
         if (e.getSource() == vistaCitas.getBtnBuscarCitas() || e.getSource() == vistaCitas.getTxtBuscarPaciente()) {
-            String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim().toLowerCase();
+            String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim();
             cargarTablaCitas(filtro);
             return;
         }
@@ -143,6 +165,22 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
             return;
         }
 
+        if (e.getSource() == vistaCitas.getBtnBuscarPacientes() || e.getSource() == vistaCitas.getTxtBuscarListaPaciente()) {
+            String filtro = vistaCitas.getTxtBuscarListaPaciente().getText().trim();
+            cargarTablaPacientes(filtro);
+            return;
+        }
+
+        if (e.getSource() == vistaCitas.getBtnModificarPaciente()) {
+            abrirVentanaModificarPaciente();
+            return;
+        }
+
+        if (e.getSource() == vistaCitas.getBtnEliminarPaciente()) {
+            eliminarPaciente();
+            return;
+        }
+
         if (ventanaModificar != null) {
             if (e.getSource() == ventanaModificar.getBtnGuardarCambios()) {
                 guardarCambiosCita();
@@ -151,7 +189,116 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
             if (e.getSource() == ventanaModificar.getBtnCancelar()) {
                 ventanaModificar.dispose();
                 ventanaModificar = null;
+                return;
             }
+        }
+
+        if (ventanaModificarPaciente != null) {
+            if (e.getSource() == ventanaModificarPaciente.getBtnGuardarCambios()) {
+                guardarCambiosPaciente();
+                return;
+            }
+            if (e.getSource() == ventanaModificarPaciente.getBtnCancelar()) {
+                ventanaModificarPaciente.dispose();
+                ventanaModificarPaciente = null;
+            }
+        }
+    }
+
+    private void abrirVentanaModificarPaciente() {
+        int filaSeleccionada = vistaCitas.getTablaPacientes().getSelectedRow();
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(vistaCitas, "Por favor, selecciona un paciente de la tabla para modificar.", "Atención", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        if (ventanaModificarPaciente != null) {
+            ventanaModificarPaciente.dispose();
+        }
+
+        Paciente pacienteSeleccionado = pacientesMostrados.get(filaSeleccionada);
+        ventanaModificarPaciente = new VistaModificarPaciente(pacienteSeleccionado);
+        ventanaModificarPaciente.mostrarVentana();
+        ventanaModificarPaciente.getBtnGuardarCambios().addActionListener(this);
+        ventanaModificarPaciente.getBtnCancelar().addActionListener(this);
+    }
+
+    private void guardarCambiosPaciente() {
+        String nombre = ventanaModificarPaciente.getTxtNombre().getText().trim();
+        int edad = (int) ventanaModificarPaciente.getSpnEdad().getValue();
+        String telText = ventanaModificarPaciente.getTxtTelefono().getText().trim();
+        String restricciones = ventanaModificarPaciente.getTxtRestricciones().getText().trim();
+
+        if (nombre.isEmpty()) {
+            JOptionPane.showMessageDialog(ventanaModificarPaciente, "El nombre del paciente es obligatorio.", "Atención", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        long telefono = -1;
+        if (!telText.isEmpty()) {
+            try {
+                telefono = Long.parseLong(telText);
+            } catch (NumberFormatException ex) {
+                JOptionPane.showMessageDialog(ventanaModificarPaciente, "Formato de teléfono no válido.", "Error", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+        }
+
+        Paciente pacienteOriginal = ventanaModificarPaciente.getPacienteActual();
+        Paciente pacienteActualizado = new Paciente(
+                pacienteOriginal.getIdPaciente(),
+                nombre,
+                edad,
+                telefono,
+                restricciones
+        );
+
+        pacienteDAO.actualizar(pacienteActualizado);
+
+        JOptionPane.showMessageDialog(ventanaModificarPaciente, "Datos del paciente actualizados correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+        ventanaModificarPaciente.dispose();
+        ventanaModificarPaciente = null;
+
+        actualizarCombosYListas();
+        String filtroPacientes = vistaCitas.getTxtBuscarListaPaciente().getText().trim();
+        cargarTablaPacientes(filtroPacientes);
+        String filtroCitas = vistaCitas.getTxtBuscarPaciente().getText().trim();
+        cargarTablaCitas(filtroCitas);
+    }
+
+    private void eliminarPaciente() {
+        int filaSeleccionada = vistaCitas.getTablaPacientes().getSelectedRow();
+        if (filaSeleccionada < 0) {
+            JOptionPane.showMessageDialog(vistaCitas, "Por favor, selecciona un paciente de la tabla para eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        Paciente pacienteSeleccionado = pacientesMostrados.get(filaSeleccionada);
+        int confirmacion = JOptionPane.showConfirmDialog(
+                vistaCitas,
+                "¿Estás seguro de que deseas eliminar al paciente \"" + pacienteSeleccionado.getNombre() + "\"?",
+                "Confirmar Eliminación",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirmacion == JOptionPane.YES_OPTION) {
+            pacienteDAO.eliminar(pacienteSeleccionado.getIdPaciente());
+
+            if (pacienteDAO.consultarPorID(pacienteSeleccionado.getIdPaciente()) != null) {
+                JOptionPane.showMessageDialog(
+                        vistaCitas,
+                        "No se puede eliminar al paciente porque tiene citas registradas.\nElimina primero sus citas programadas.",
+                        "No se pudo eliminar",
+                        JOptionPane.ERROR_MESSAGE
+                );
+                return;
+            }
+
+            JOptionPane.showMessageDialog(vistaCitas, "Paciente eliminado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
+            actualizarCombosYListas();
+            String filtro = vistaCitas.getTxtBuscarListaPaciente().getText().trim();
+            cargarTablaPacientes(filtro);
         }
     }
 
@@ -216,21 +363,21 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         ventanaModificar.dispose();
         ventanaModificar = null;
 
-        String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim().toLowerCase();
+        String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim();
         cargarTablaCitas(filtro);
     }
 
     private void eliminarCita() {
         int filaSeleccionada = vistaCitas.getTablaCitas().getSelectedRow();
         if (filaSeleccionada < 0) {
-            JOptionPane.showMessageDialog(vistaCitas, "Por favor, selecciona una cita de la tabla para eliminar.", "Atención", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(vistaCitas, "Seleccione una cita de la tabla para eliminar.", "ATENCIÓN", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
         Cita citaSeleccionada = citasMostradas.get(filaSeleccionada);
         int confirmacion = JOptionPane.showConfirmDialog(
                 vistaCitas,
-                "¿Estás seguro de que deseas eliminar la cita del paciente \"" + citaSeleccionada.getPaciente().getNombre() + "\"?",
+                "¿Deseas eliminar la cita del paciente \"" + citaSeleccionada.getPaciente().getNombre() + "\"?",
                 "Confirmar Eliminación",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.WARNING_MESSAGE
@@ -238,8 +385,8 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
 
         if (confirmacion == JOptionPane.YES_OPTION) {
             citaDAO.eliminar(citaSeleccionada.getIdCita());
-            JOptionPane.showMessageDialog(vistaCitas, "Cita eliminada correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
-            String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim().toLowerCase();
+            JOptionPane.showMessageDialog(vistaCitas, "Cita eliminada correctamente.", "ÉXITO", JOptionPane.INFORMATION_MESSAGE);
+            String filtro = vistaCitas.getTxtBuscarPaciente().getText().trim();
             cargarTablaCitas(filtro);
         }
     }
@@ -251,7 +398,7 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         String restricciones = vistaCitas.getTxtRestriccionesPaciente().getText().trim();
 
         if (nombre.isEmpty()) {
-            JOptionPane.showMessageDialog(vistaCitas, "El nombre del paciente es obligatorio.", "Atención", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(vistaCitas, "El nombre del paciente es obligatorio.", "ATENCIÓN", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
@@ -271,6 +418,8 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         JOptionPane.showMessageDialog(vistaCitas, "Paciente registrado correctamente.", "Éxito", JOptionPane.INFORMATION_MESSAGE);
         limpiarCamposPaciente();
         actualizarCombosYListas();
+        cargarTablaPacientes();
+        vistaCitas.getTabbedPane().setSelectedIndex(1);
     }
 
     private void agendarCita() {
@@ -370,23 +519,49 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         citasMostradas.clear();
 
         SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy hh:mm a");
-        List<Cita> listaCitas = citaDAO.consultarCitas();
+        List<Cita> listaCitas = filtroPaciente.isEmpty()
+                ? citaDAO.consultarCitas()
+                : citaDAO.consultarCitas(filtroPaciente);
 
         for (Cita c : listaCitas) {
-            boolean coincide = filtroPaciente.isEmpty() || c.getPaciente().getNombre().toLowerCase().contains(filtroPaciente);
-            if (coincide) {
-                citasMostradas.add(c);
-                Object[] fila = new Object[]{
-                        c.getPaciente().getNombre(),
-                        c.getDoctor().getNombre(),
-                        c.getFecha() != null ? sdf.format(c.getFecha()) : "N/A",
-                        c.getTipoCita(),
-                        c.getSintomas(),
-                        "$" + c.getCosto(),
-                        c.isRequiereFactura() ? "Sí" : "No"
-                };
-                modelo.addRow(fila);
-            }
+            citasMostradas.add(c);
+            Object[] fila = new Object[]{
+                    c.getPaciente().getNombre(),
+                    c.getDoctor().getNombre(),
+                    c.getFecha() != null ? sdf.format(c.getFecha()) : "N/A",
+                    c.getTipoCita(),
+                    c.getSintomas(),
+                    "$" + c.getCosto(),
+                    c.isRequiereFactura() ? "Sí" : "No"
+            };
+            modelo.addRow(fila);
+        }
+    }
+
+    private void cargarTablaPacientes() {
+        cargarTablaPacientes("");
+    }
+
+    private void cargarTablaPacientes(String filtroPaciente) {
+        DefaultTableModel modelo = vistaCitas.getModeloTablaPacientes();
+        vistaCitas.getTablaPacientes().clearSelection();
+        modelo.setRowCount(0);
+        pacientesMostrados.clear();
+
+        List<Paciente> lista = filtroPaciente.isEmpty()
+                ? pacienteDAO.consultarPacientes()
+                : pacienteDAO.consultarPacientes(filtroPaciente);
+
+        for (Paciente p : lista) {
+            pacientesMostrados.add(p);
+            Object[] fila = new Object[]{
+                    p.getIdPaciente(),
+                    p.getNombre(),
+                    p.getEdad() + " años",
+                    p.getTelefono() > 0 ? String.valueOf(p.getTelefono()) : "Sin registrar",
+                    (p.getRestricciones() != null && !p.getRestricciones().isEmpty()) ? p.getRestricciones() : "Ninguna"
+            };
+            modelo.addRow(fila);
         }
     }
 
@@ -413,6 +588,10 @@ public class ControlRecepcion implements ActionListener, ListSelectionListener {
         if (ventanaModificar != null) {
             ventanaModificar.dispose();
             ventanaModificar = null;
+        }
+        if (ventanaModificarPaciente != null) {
+            ventanaModificarPaciente.dispose();
+            ventanaModificarPaciente = null;
         }
         vistaPrincipal.getVtnLogin().getTxtUsuario().setText("");
         vistaPrincipal.getVtnLogin().getTxtContrasena().setText("");
