@@ -118,7 +118,7 @@ public class VistaVentana {
         rdbIDESI.setActionCommand("IDESI");
         rdbMec.setActionCommand("MECATRONICA");
         rdbInd.setActionCommand("INDUSTRIAL");
-
+        
         rdbMatutino.setActionCommand("MATUTINO");
         rdbVespertino.setActionCommand("VESPERTINO");
 
